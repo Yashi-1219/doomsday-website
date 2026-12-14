@@ -15,7 +15,7 @@ async function resumeQuiz([, token]) {
   return data
 }
 
-export default function StudentQuiz({ onBack }) {
+export default function StudentQuiz({ onBack, onCompleted }) {
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
   const [token, setToken] = useState(() => window.sessionStorage.getItem(tokenKey))
@@ -24,10 +24,17 @@ export default function StudentQuiz({ onBack }) {
   const [message, setMessage] = useState('')
   const [now, setNow] = useState(Date.now())
   const pending = useRef(false)
+  const completedNotified = useRef(false)
   const sound = useQuizSound()
   const warnedQuestion = useRef(null)
   const { data: quiz, error: loadError, mutate } = useSWR(token && supabase ? ['live-quiz', token] : null, resumeQuiz, { revalidateOnFocus: false, shouldRetryOnError: false })
   const seconds = quiz?.deadline ? Math.max(0, Math.ceil((new Date(quiz.deadline).getTime() - now) / 1000)) : 0
+
+  useEffect(() => {
+    if (!quiz?.completed || completedNotified.current) return
+    completedNotified.current = true
+    onCompleted?.()
+  }, [quiz?.completed, onCompleted])
 
   const start = async event => {
     event.preventDefault()

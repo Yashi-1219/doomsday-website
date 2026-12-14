@@ -69,6 +69,11 @@ function Practice({ onBack }) {
 
 export default function App() {
   const [view, setView] = useState(() => isInvitationFlow() ? 'admin' : 'home')
-  const changeView = (next) => { setView(next); window.scrollTo(0, 0) }
-  return <>{view !== 'admin' && <IntroSoundtrack />}{view === 'home' ? <Landing onEnter={() => changeView('student')} onAdmin={() => changeView('admin')} onPractice={() => changeView('practice')} /> : view === 'practice' ? <Practice onBack={() => changeView('home')} /> : view === 'admin' ? <AdminDashboard onBack={() => changeView('home')} /> : <StudentQuiz onBack={() => changeView('home')} />}</>
+  const [quizCompleted, setQuizCompleted] = useState(false)
+  const changeView = (next) => {
+    if (next === 'home') setQuizCompleted(false)
+    setView(next)
+    window.scrollTo(0, 0)
+  }
+  return <>{view !== 'admin' && !quizCompleted && <IntroSoundtrack />}{view === 'home' ? <Landing onEnter={() => changeView('student')} onAdmin={() => changeView('admin')} onPractice={() => changeView('practice')} /> : view === 'practice' ? <Practice onBack={() => changeView('home')} /> : view === 'admin' ? <AdminDashboard onBack={() => changeView('home')} /> : <StudentQuiz onBack={() => changeView('home')} onCompleted={() => setQuizCompleted(true)} />}</>
 }
